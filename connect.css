@@ -1,0 +1,39 @@
+#connect,.response,#getting-started{padding:clamp(48px,6vw,98px) max(6vw,calc((100vw - 1320px)/2));background:#edf5f3;color:#102f38}
+#connect .tag,#getting-started .tag{color:#146865}
+#connect h2,.response h2,#getting-started h2{font-size:clamp(35px,4vw,56px)}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.path{--tone:#116c68;display:flex;flex-direction:column;background:white;padding:clamp(23px,2.4vw,38px);text-decoration:none;border:1px solid #c6dddb;border-top:3px solid var(--tone);border-radius:8px;box-shadow:0 12px 28px #10343808}
+.path:nth-child(2){--tone:#936326}
+.path:last-child{--tone:#66569c}
+.path svg,.path b{color:var(--tone)}
+.path h3{font-size:clamp(22px,2vw,30px);margin:28px 0 10px}
+.path p{color:#435c62;margin:0 0 30px}
+.path b{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.path b span{font-size:22px}
+.path:hover,.path:focus-visible{border-color:var(--tone);box-shadow:0 12px 28px #10343818}
+.response,#beta.response{display:none}
+.response:target,#beta.response:target,#getting-started{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6vw;align-items:start}
+.response:target,#beta.response:target{border-top:1px solid #c1d8d6}
+.response a,#getting-started a{color:#116764;overflow-wrap:anywhere}
+.response>div>p,#getting-started details p{color:#405c62;font-size:17px}
+.response .beta-form{min-width:0;overflow-wrap:anywhere;border-radius:6px}
+.response .beta-form input[type=checkbox]{flex:none;width:18px;height:18px}
+.response .beta-form button{font-size:16px;border-radius:4px}
+.response .beta-field label{letter-spacing:.025em;font-size:14px}
+.response .beta-form .beta-consent{font-size:14px}
+.response .beta-form .form-fine{font-size:13px}
+#contact input[hidden],#launch input[hidden]{display:none}
+#getting-started{background:#fafcfb}
+#getting-started summary{cursor:pointer;font-weight:650;font-size:18px;padding:20px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';float:right;color:#14716b}
+details[open] summary:after{content:'−'}
+details{border-bottom:1px solid #cddcda}
+#getting-started details p{margin:0 0 22px}
+@media(max-width:900px){
+.paths,.response:target,#beta.response:target,#getting-started{grid-template-columns:1fr;gap:20px}
+.path{display:grid;grid-template-columns:32px 1fr;gap:8px 16px}
+.path h3{margin:0}.path p,.path b{grid-column:2;margin:0}
+.response .beta-form-grid{grid-template-columns:1fr}
+header nav{gap:14px}}
+@media(max-width:760px){header nav a[href="#connect"]{display:block}header nav a:last-child{display:none}}

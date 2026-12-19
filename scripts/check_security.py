@@ -38,10 +38,30 @@ for path in ROOT.glob('*.html'):
             href = attrs['href']
             assert not urlsplit(href).netloc and (ROOT / href).is_file(), (path, href)
     if path.name == 'index.html':
-        fields = {a.get('name'): a for t, a in page.tags if t == 'input'}
-        assert fields['_captcha']['value'] == 'true'
-        assert fields['_honey'].get('tabindex') == '-1'
-        assert fields['_next']['value'] == 'https://asrtradingsystem.com/thank-you.html'
-        assert 'checked' not in fields['Consent'] and 'required' in fields['Consent']
+        destinations = {'launch': 'launch-thanks.html', 'beta': 'thank-you.html', 'contact': 'contact-thanks.html'}
+        seen = set()
+        subjects = set()
+        fields = None
+        for tag, attrs in page.tags:
+            if tag == 'section':
+                section = attrs.get('id')
+            if tag == 'form':
+                assert section in destinations and section not in seen
+                seen.add(section)
+                fields = {}
+            if fields is not None and tag == 'input':
+                assert attrs['name'] not in fields
+                fields[attrs['name']] = attrs
+            if tag == 'button' and attrs.get('type') == 'submit':
+                assert fields['_captcha']['value'] == 'true'
+                assert fields['_honey'].get('tabindex') == '-1'
+                assert fields['_next']['value'] == 'https://asrtradingsystem.com/' + destinations[section]
+                assert (ROOT / destinations[section]).is_file()
+                assert fields['Consent']['type'] == 'checkbox'
+                assert 'checked' not in fields['Consent'] and 'required' in fields['Consent']
+                assert fields['email']['type'] == 'email' and 'required' in fields['email']
+                subjects.add(fields['_subject']['value'])
+                fields = None
+        assert seen == set(destinations) and len(subjects) == len(seen)
     print('PASS', path.name)
 print('Static checks passed; browser interactions and email delivery need separate verification.')
