@@ -1,0 +1,6 @@
+exclude:
+  - assets
+  - PRIVATE_BETA_TESTER_GUIDE.md
+  - scripts
+  - SECURITY.md
+  - README.md
