@@ -1,6 +1,8 @@
 """Static security regression checks. Run from the repository root with Python 3.
 These checks do not replace browser testing or a security assessment.
 """
+import hashlib
+import base64
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -14,20 +16,27 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
 
+digest = 'sha384-' + base64.b64encode(hashlib.sha384((ROOT / 'website.js').read_bytes()).digest()).decode()
+
 for path in ROOT.glob('*.html'):
     page = Page()
     page.feed(path.read_text())
     policies = [a['content'] for t, a in page.tags if t == 'meta' and a.get('http-equiv', '').lower() == 'content-security-policy']
     assert len(policies) == 1, path
     policy = policies[0]
-    for rule in ["default-src 'none'", "script-src 'self'", "style-src 'self'", "object-src 'none'", "base-uri 'none'", "connect-src 'none'", "frame-src 'none'", "form-action 'self' https://formsubmit.co"]:
+    home = path.name == 'index.html'
+    scripts = [a for t,a in page.tags if t == 'script']
+    assert len(scripts) == int(home), path
+    assert sum(t == 'form' for t,a in page.tags) == (3 if home else 0), path
+    for rule in ["default-src 'none'", f"script-src '{digest}'" if home else "script-src 'none'", "style-src 'self'", "object-src 'none'", "base-uri 'none'", "connect-src 'none'", "frame-src 'none'", "form-action 'self' https://formsubmit.co/support@asrtradingsystem.com" if home else "form-action 'none'"]:
         assert rule in policy.split('; '), (path, rule)
     assert 'unsafe-inline' not in policy and 'unsafe-eval' not in policy, path
     for tag, attrs in page.tags:
         assert tag != 'style' and 'style' not in attrs, (path, 'inline style')
         assert not any(k.startswith('on') for k in attrs), (path, 'inline event handler')
         if tag == 'script':
-            assert attrs.get('src') == 'website.js', (path, 'unexpected script')
+            assert attrs.get('integrity') == digest, 'Update the JS integrity and CSP hashes'
+            assert urlsplit(attrs['src']).path == 'website.js' and not urlsplit(attrs['src']).netloc, (path, 'unexpected script')
         if tag == 'form':
             assert attrs.get('action') == 'https://formsubmit.co/support@asrtradingsystem.com'
             assert attrs.get('method', '').upper() == 'POST'
