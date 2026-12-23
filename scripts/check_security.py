@@ -50,5 +50,5 @@ for path in ROOT.glob('*.html'):
             assert not value.lower().startswith(('http:', 'javascript:', '//')), (path, key)
         if tag == 'link' and attrs.get('rel') == 'stylesheet':
             href = attrs['href']
-            assert not urlsplit(href).netloc and (ROOT / href).is_file(), (path, href)
+            assert not urlsplit(href).netloc and (ROOT / urlsplit(href).path).is_file(), (path, href)
     print('PASS', path.name)
