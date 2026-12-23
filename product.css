@@ -3,7 +3,7 @@ body{margin:0;background:#071923;color:#f4f8f6;font:16px/1.6 system-ui,sans-seri
 a{color:inherit;text-underline-offset:4px}
 a:focus-visible,button:focus-visible{outline:3px solid #e6a654;outline-offset:5px}
 .skip{position:absolute;top:-8rem}.skip:focus{top:1rem;left:1rem;background:#071923;z-index:2}
-header,.intro,#beta,footer{padding-inline:max(6vw,calc((100vw - 1320px)/2))}
+header,.intro,footer{padding-inline:max(6vw,calc((100vw - 1320px)/2))}
 header,footer>div,nav,.identity,.join,.status{display:flex;align-items:center;gap:18px}
 header,footer>div{justify-content:space-between}
 header{min-height:86px;border-bottom:1px solid #ffffff21;font-weight:600;font-size:14px}
@@ -11,7 +11,7 @@ header a,.join{text-decoration:none}
 header a:hover,footer a:hover{color:#77e6d8}
 .identity b{font-size:24px;letter-spacing:-.06em;padding-right:18px;border-right:1px solid #ffffff40;color:#79ded2}
 .intro{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(570px,78svh,900px);padding-block:85px;background:radial-gradient(ellipse at 85% 45%,#103c47,transparent 52%),linear-gradient(120deg,#071923 44%,#191e39)}
-.intro svg{position:absolute;width:58%;right:-3%;top:50%;transform:translateY(-50%);z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 27%)}
+.intro>svg{position:absolute;width:58%;right:-3%;top:50%;transform:translateY(-50%);z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 27%)}
 .tag{font-size:12px;letter-spacing:.15em;font-weight:700;text-transform:uppercase;color:#edc68b;margin:0}
 h1,h2{font-weight:550;line-height:1.04;letter-spacing:-.065em;margin:24px 0}
 h1{font-size:clamp(68px,8vw,136px)}
@@ -21,23 +21,16 @@ em{display:block;color:#80e0d0;font:italic 1.12em/.94 Georgia,serif;letter-spaci
 .join:hover{background:#b1f4e9}
 .status{font-size:13px;color:#bad1d3;gap:10px;margin:20px 0 0}
 .status i{width:7px;height:7px;background:#e8bf7d;border-radius:50%}
-#beta{background:#edf5f3;color:#102f38;display:grid;grid-template-columns:2fr 3fr;gap:6vw;padding-block:clamp(55px,7vw,108px);align-items:start}
-#beta .tag{color:#136a6a}
 h2{font-size:clamp(40px,4vw,65px)}
 #getting-started p:not(.tag){color:#405c62;font-size:17px}
-.beta-form{margin:0;min-width:0;width:100%;box-shadow:0 14px 46px #1737390c}
-.beta-form a{color:#116469;font-weight:650;overflow-wrap:anywhere}
-.beta-field{min-width:0}
 footer{padding-block:38px;font-size:14px}
 footer>div,nav{flex-wrap:wrap}
 .fine{color:#a6bec5;font-size:13px;max-width:1040px;margin:24px 0 0}
-@media(max-width:900px){#beta{grid-template-columns:1fr}.beta-form{max-width:none}}
 @media(max-width:700px){
 header{min-height:70px;font-size:13px}.identity{gap:10px}.identity b{padding-right:10px;font-size:21px}
-.intro{padding-block:62px 32vw;min-height:0}.intro svg{width:100%;top:auto;bottom:-18vw;right:-8%;transform:none;opacity:.8}
+.intro{padding-block:62px 32vw;min-height:0}.intro>svg{width:100%;top:auto;bottom:-18vw;right:-8%;transform:none;opacity:.8}
 .summary{max-width:32em}.tag{font-size:10px;letter-spacing:.1em}
-h1{font-size:clamp(58px,17vw,90px)}.beta-form-grid{grid-template-columns:1fr}
-.beta-field input,.beta-field textarea,.beta-field select{font-size:16px;min-width:0}
+h1{font-size:clamp(58px,17vw,90px)}
 nav{gap:12px}
 }
 #platform,.pledge{padding:clamp(56px,7vw,112px) max(6vw,calc((100vw - 1320px)/2))}
@@ -47,7 +40,6 @@ header nav{gap:30px}
 .intro h1{font-size:clamp(56px,6.3vw,106px);margin:32px 0}
 .intro em{margin-top:.06em}
 .links{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-.links>a:last-child{color:#d7e9ec;font-size:15px}
 #platform{background:#f8fbfa;color:#102f38}
 #platform .tag{color:#116961}
 #overview{font-size:clamp(36px,4vw,64px)}
@@ -72,7 +64,7 @@ header nav a:not(:last-child){display:none}
 .intro h1{font-size:clamp(36px,11.6vw,67px)}
 .intro .summary{max-width:100%}
 .intro{padding-block:50px 34vw}
-.intro svg{width:100%;top:auto;bottom:-20vw;right:-8%;transform:none}
+.intro>svg{width:100%;top:auto;bottom:-20vw;right:-8%;transform:none}
 .pledge h2{font-size:clamp(32px,8vw,49px)}
 }
 

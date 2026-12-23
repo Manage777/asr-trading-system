@@ -21,7 +21,7 @@ digest = 'sha384-' + base64.b64encode(hashlib.sha384((ROOT / 'website.js').read_
 for path in ROOT.glob('*.html'):
     page = Page()
     source = path.read_text()
-    # Reduce plain-text harvesting, while preserving the decoded form destination.
+    # Reduce plain-text harvesting, while preserving direct email links.
     assert 'support@asrtradingsystem.com' not in source.lower(), path
     page.feed(source)
     policies = [a['content'] for t, a in page.tags if t == 'meta' and a.get('http-equiv', '').lower() == 'content-security-policy']
@@ -30,8 +30,11 @@ for path in ROOT.glob('*.html'):
     home = path.name == 'index.html'
     scripts = [a for t,a in page.tags if t == 'script']
     assert len(scripts) == int(home), path
-    assert sum(t == 'form' for t,a in page.tags) == (3 if home else 0), path
-    for rule in ["default-src 'none'", f"script-src '{digest}'" if home else "script-src 'none'", "style-src 'self'", "object-src 'none'", "base-uri 'none'", "connect-src 'none'", "frame-src 'none'", "form-action 'self' https://formsubmit.co/support@asrtradingsystem.com" if home else "form-action 'none'"]:
+    assert not any(t == 'form' for t,a in page.tags), path
+    if home:
+        actions = [a for t,a in page.tags if t == 'a' and 'join' in a.get('class','').split()]
+        assert len(actions) == 1 and actions[0]['href'].startswith('mailto:support@asrtradingsystem.com'), path
+    for rule in ["default-src 'none'", f"script-src '{digest}'" if home else "script-src 'none'", "style-src 'self'", "object-src 'none'", "base-uri 'none'", "connect-src 'none'", "frame-src 'none'", "form-action 'none'"]:
         assert rule in policy.split('; '), (path, rule)
     assert 'unsafe-inline' not in policy and 'unsafe-eval' not in policy, path
     for tag, attrs in page.tags:
@@ -42,40 +45,10 @@ for path in ROOT.glob('*.html'):
             assert urlsplit(attrs['src']).path == 'website.js' and not urlsplit(attrs['src']).netloc, (path, 'unexpected script')
         if tag == 'a' and attrs.get('href', '').startswith('mailto:'):
             assert urlsplit(attrs['href']).path == 'support@asrtradingsystem.com', path
-        if tag == 'form':
-            assert attrs.get('action') == 'https://formsubmit.co/support@asrtradingsystem.com'
-            assert attrs.get('method', '').upper() == 'POST'
         for key in ['src', 'href', 'action']:
             value = attrs.get(key, '')
             assert not value.lower().startswith(('http:', 'javascript:', '//')), (path, key)
         if tag == 'link' and attrs.get('rel') == 'stylesheet':
             href = attrs['href']
             assert not urlsplit(href).netloc and (ROOT / href).is_file(), (path, href)
-    if path.name == 'index.html':
-        destinations = {'launch': 'launch-thanks.html', 'beta': 'thank-you.html', 'contact': 'contact-thanks.html'}
-        seen = set()
-        subjects = set()
-        fields = None
-        for tag, attrs in page.tags:
-            if tag == 'section':
-                section = attrs.get('id')
-            if tag == 'form':
-                assert section in destinations and section not in seen
-                seen.add(section)
-                fields = {}
-            if fields is not None and tag == 'input':
-                assert attrs['name'] not in fields
-                fields[attrs['name']] = attrs
-            if tag == 'button' and attrs.get('type') == 'submit':
-                assert fields['_captcha']['value'] == 'true'
-                assert fields['_honey'].get('tabindex') == '-1'
-                assert fields['_next']['value'] == 'https://asrtradingsystem.com/' + destinations[section]
-                assert (ROOT / destinations[section]).is_file()
-                assert fields['Consent']['type'] == 'checkbox'
-                assert 'checked' not in fields['Consent'] and 'required' in fields['Consent']
-                assert fields['email']['type'] == 'email' and 'required' in fields['email']
-                subjects.add(fields['_subject']['value'])
-                fields = None
-        assert seen == set(destinations) and len(subjects) == len(seen)
     print('PASS', path.name)
-print('Static checks passed; browser interactions and email delivery need separate verification.')

@@ -1,22 +1,5 @@
 (() => {
   'use strict';
-  // Keep blank messages and accidental repeat clicks out of the inbox.
-  for (const form of document.querySelectorAll('form.beta-form')) {
-    const send = form.querySelector('button[type="submit"]');
-    const reset = () => { send.disabled = false; send.removeAttribute('aria-busy'); };
-    window.addEventListener('pageshow', reset);
-    for (const field of form.querySelectorAll('input[type=text][required], textarea[required]')) {
-      field.addEventListener('input', () => field.setCustomValidity(
-        field.value && !field.value.trim() ? 'Please enter more than spaces.' : ''
-      ));
-    }
-    form.addEventListener('submit', event => {
-      if (send.disabled) { event.preventDefault(); return; }
-      send.disabled = true;
-      send.setAttribute('aria-busy', 'true');
-      setTimeout(reset, 10000);
-    });
-  }
   const menu = document.querySelector('.menu-toggle');
   const nav = document.getElementById('primary-nav');
   if (menu && nav) {

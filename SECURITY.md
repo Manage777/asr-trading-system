@@ -2,13 +2,13 @@
 
 Security concerns: email support@asrtradingsystem.com with subject ASR Website Security. Include the affected URL and minimal reproduction details. Never send passwords, tokens, personal customer records or destructive test traffic. No response-time guarantee or bounty is offered.
 
-## Implemented 2026-10-14
+## Implemented 2026-12-23
 
 - Static GitHub Pages site with no application login, database, checkout or upload endpoint in this repository.
-- All six HTML pages have an early meta Content Security Policy: local scripts/styles/images only, no inline scripts or styles, no plugins, no child frames, no browser fetch connections, no base URL overrides. Form destinations are restricted to the same origin and FormSubmit.
+- All HTML pages have an early meta Content Security Policy: local scripts/styles/images only, no inline scripts or styles, no plugins, no child frames, no browser fetch connections, no base URL overrides. Form submissions are disabled with form-action 'none'.
 - Inline presentation rules were extracted to page-details.css, preserving their values and stylesheet order.
 - Explicit strict-origin-when-cross-origin referrer policy.
-- Existing FormSubmit CAPTCHA, honeypot and browser input limits retained. These are not a guarantee against spam or a substitute for provider-side validation/rate limiting. The form endpoint remains publicly reachable.
+- Contact links use native mailto links with encoded addresses. This deters basic scraping only; treat the address as public.
 - Repeatable source checks: python scripts/check_security.py
 
 ## Owner controls still to verify
@@ -18,11 +18,9 @@ Security concerns: email support@asrtradingsystem.com with subject ASR Website S
 3. Support mailbox and recovery email: unique passwords, MFA where supported, review forwarding rules/sessions. Verify SPF/DKIM and plan DMARC after identifying all legitimate senders. Do not publish a rejecting DMARC policy before testing mail delivery.
 4. Keep an independent backup of the full repository and domain/mail configuration. Git history in the same compromised account is not an independent backup.
 
-## Hosting limits and next infrastructure step
+## Edge protection
 
-At review, HTTP redirected to HTTPS and HTTPS loaded successfully. The observed response did not include CSP, X-Frame-Options, X-Content-Type-Options or HSTS response headers. The CSP added here is delivered in HTML, not an HTTP header. Meta CSP cannot enforce frame-ancestors: anti-framing protection is not implemented by this change. It cannot configure WAF, server-side rate limiting or additional DDoS controls either.
-
-For these controls, configure a supported edge proxy or hosting service with response-header and traffic-filtering controls. Plan this as an infrastructure change with DNS inventory, TLS validation, mail preservation and rollback. Do not add an ineffective _headers file to GitHub Pages and assume it works. Third-party FormSubmit traffic is outside an ASR-domain firewall and requires provider-side protection or migration to a controlled form endpoint.
+Cloudflare supplies anti-framing, permissions, referrer, nosniff and HSTS response headers. Verify the live headers after changes. Keep the script integrity and CSP hashes synchronized. Check the Contact ASR link with and without JavaScript.
 
 ## Incident procedure
 
@@ -30,6 +28,6 @@ If unauthorized edits, DNS changes or suspicious redirects appear: use a trusted
 
 ## Scope and verification limits
 
-This was a source and public HTTP review, not an intrusive penetration test, full repository-history secret scan or account audit. No passwords or private credentials were found in the reviewed website source. Account settings, domain verification, email authentication and provider-side abuse controls were not independently verified. Browser rendering, policy enforcement and a real form submission must be tested separately. No website is hacker-proof.
+This was a source and public HTTP review, not an intrusive penetration test, full repository-history secret scan or account audit. No passwords or private credentials were found in the reviewed website source. Account settings, domain verification, email authentication and provider-side abuse controls were not independently verified. Browser rendering, policy enforcement and email links must be tested separately. No website is hacker-proof.
 
-References: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages ; https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy ; https://formsubmit.co/documentation
+References: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages ; https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy
