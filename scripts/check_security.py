@@ -20,7 +20,10 @@ digest = 'sha384-' + base64.b64encode(hashlib.sha384((ROOT / 'website.js').read_
 
 for path in ROOT.glob('*.html'):
     page = Page()
-    page.feed(path.read_text())
+    source = path.read_text()
+    # Reduce plain-text harvesting, while preserving the decoded form destination.
+    assert 'support@asrtradingsystem.com' not in source.lower(), path
+    page.feed(source)
     policies = [a['content'] for t, a in page.tags if t == 'meta' and a.get('http-equiv', '').lower() == 'content-security-policy']
     assert len(policies) == 1, path
     policy = policies[0]
@@ -37,6 +40,8 @@ for path in ROOT.glob('*.html'):
         if tag == 'script':
             assert attrs.get('integrity') == digest, 'Update the JS integrity and CSP hashes'
             assert urlsplit(attrs['src']).path == 'website.js' and not urlsplit(attrs['src']).netloc, (path, 'unexpected script')
+        if tag == 'a' and attrs.get('href', '').startswith('mailto:'):
+            assert urlsplit(attrs['href']).path == 'support@asrtradingsystem.com', path
         if tag == 'form':
             assert attrs.get('action') == 'https://formsubmit.co/support@asrtradingsystem.com'
             assert attrs.get('method', '').upper() == 'POST'
